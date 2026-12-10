@@ -32,7 +32,44 @@
   .rule{width:44px;height:1px;background:var(--ink);opacity:.35;margin:12px 0 10px}
 
   /* ---------- 控制坞 ---------- */
-  .dock{position:fixed;left:max(32px,calc((100% - 1180px)/2));bottom:150px;display:flex;flex-wrap:wrap;gap:8px;z-index:6;max-width:min(560px,56vw)}
+  .dock{position:fixed;left:max(32px,calc((100% - 1180px)/2));bottom:196px;display:flex;flex-wrap:wrap;gap:8px;z-index:6;max-width:min(560px,56vw);
+    transform-origin:left bottom;opacity:0;transform:translateY(8px) scale(.97);
+    pointer-events:none;transition:opacity .24s ease,transform .26s cubic-bezier(.3,.8,.4,1)}
+  .dock.open{opacity:1;transform:none;pointer-events:auto}
+  .dock-toggle{position:fixed;left:max(32px,calc((100% - 1180px)/2));bottom:150px;z-index:7;
+    display:flex;align-items:center;gap:7px;height:38px;padding:0 15px 0 13px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.72);background:rgba(255,255,255,.5);
+    backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+    font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;letter-spacing:.02em;
+    color:#2b322d;cursor:pointer;box-shadow:0 2px 10px rgba(40,50,40,.08);
+    transition:background .2s,transform .2s,color .2s,border-color .2s}
+  .dock-toggle:hover{background:rgba(255,255,255,.76);transform:translateY(-1px)}
+  .dock-toggle svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .dock-toggle .i-close{display:none}
+  .dock-toggle.open{background:#2c342c;color:#f6f5ef;border-color:#2c342c;
+    box-shadow:0 4px 14px rgba(30,40,30,.22)}
+  .dock-toggle.open .i-menu{display:none}
+  .dock-toggle.open .i-close{display:block}
+
+  /* ---------- 画质弹层 ---------- */
+  .quality-pop{position:fixed;left:0;bottom:0;z-index:9;width:192px;padding:8px;
+    border-radius:14px;background:rgba(251,250,244,.93);
+    backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
+    border:1px solid rgba(255,255,255,.82);box-shadow:0 16px 40px rgba(38,44,36,.2);
+    font-family:-apple-system,"PingFang SC",sans-serif;color:#232a25;
+    opacity:0;transform:translateY(8px) scale(.97);pointer-events:none;
+    transition:opacity .2s,transform .22s cubic-bezier(.3,.8,.4,1)}
+  .quality-pop.open{opacity:1;transform:none;pointer-events:auto}
+  .quality-pop .q-h{font-size:10px;letter-spacing:.2em;opacity:.42;padding:3px 9px 7px}
+  .quality-pop button{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;
+    font-family:inherit;font-size:12.5px;color:#2b322d;cursor:pointer;text-align:left;
+    transition:background .16s}
+  .quality-pop button:hover{background:rgba(44,52,44,.07)}
+  .quality-pop button.on{background:#2c342c;color:#f6f5ef}
+  .quality-pop button span{font-size:10.5px;opacity:.5;letter-spacing:.02em}
+  .quality-pop button.on span{opacity:.72}
   .dock button{font:inherit;font-family:-apple-system,"PingFang SC",sans-serif;font-size:12.5px;letter-spacing:.02em;
     color:#2b322d;background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.7);
     backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
@@ -188,7 +225,8 @@
     font-family:-apple-system,"PingFang SC",sans-serif;box-shadow:0 10px 30px rgba(20,26,20,.3)}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  body.clean .head,body.clean .dock,body.clean .spec,body.clean .hint,
+  .quality-pop button b{font-weight:500;letter-spacing:.02em}
+  body.clean .head,body.clean .dock,body.clean .dock-toggle,body.clean .quality-pop,body.clean .spec,body.clean .hint,
   body.clean .player,body.clean .playlist,body.clean .toast{display:none}
 
   @media (max-width:1120px){
@@ -200,7 +238,10 @@
     .head{left:18px;top:18px}.head h1{font-size:22px}
     .head .sub{display:none}
     .hint{display:none}
-    .dock{left:14px;bottom:auto;top:calc(100% - 196px);max-width:calc(100% - 28px)}
+    .dock-toggle{left:14px;top:auto;bottom:128px;height:34px;padding:0 12px 0 10px;font-size:11.5px}
+    .dock{left:14px;top:auto;bottom:170px;max-width:calc(100% - 28px);max-height:44vh;overflow:auto}
+    .quality-pop{width:168px;padding:6px}
+    .quality-pop button{padding:7px 9px;font-size:12px}
     .dock button{padding:8px 11px;font-size:11.5px}
     .player{width:calc(100% - 24px);height:auto;bottom:12px;border-radius:16px;
       padding:10px 12px 12px;gap:10px 10px;
@@ -237,12 +278,28 @@
 
 <div class="hint">拖拽 旋转<br>滚轮 缩放<br>空格 播放 / 暂停</div>
 
-<div class="dock">
+<button class="dock-toggle" id="dock-toggle" aria-label="展开控制面板">
+  <svg class="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  <svg class="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  <span id="dock-toggle-text">控制</span>
+</button>
+
+<div class="dock" id="dock">
   <button id="btn-auto" class="on">自动旋转</button>
   <button id="btn-clip">分解</button>
   <button id="btn-wire">线框</button>
   <button id="btn-labels">标注</button>
   <button id="btn-skin"><span>青灰花岗岩</span></button>
+  <button id="btn-quality"><span>画质 · 自动</span></button>
+</div>
+
+<div class="quality-pop" id="quality-pop">
+  <div class="q-h">画质</div>
+  <button data-q="auto" class="on"><b>自动</b><span id="q-auto-hint">随性能调节</span></button>
+  <button data-q="low"><b>低</b><span>最省电</span></button>
+  <button data-q="mid"><b>中</b><span>均衡</span></button>
+  <button data-q="high"><b>高</b><span>清晰</span></button>
+  <button data-q="ultra"><b>极致</b><span>最佳效果</span></button>
 </div>
 
 <div class="spec">
@@ -2370,6 +2427,180 @@
     btnSkin.querySelector('span').textContent = skins[skinIdx].name;
   };
 
+  /* ---------------- 10.5 画质系统 ---------------- */
+  const fogRef = scene.fog;
+  const QUALITY = (function () {
+    const dpr = () => Math.min(devicePixelRatio || 1, 3);
+    const PRESETS = {
+      low:   { label: '低',   pr: 0.78, shadow: false, shadowSize: 512,  grass: 0.30, waves: 1, fog: true  },
+      mid:   { label: '中',   pr: 1.00, shadow: true,  shadowSize: 512,  grass: 0.55, waves: 2, fog: true  },
+      high:  { label: '高',   pr: Math.min(dpr(), 1.5),  shadow: true, shadowSize: 1024, grass: 1.00, waves: 2, fog: true },
+      ultra: { label: '极致', pr: Math.min(dpr() * 1.25, 2), shadow: true, shadowSize: 2048, grass: 1.00, waves: 2, fog: true }
+    };
+    const ORDER = ['low', 'mid', 'high', 'ultra'];
+    let mode = 'auto';        // 'auto' | 'manual'
+    let cur = 'high';
+
+    function apply(key) {
+      const p = PRESETS[key]; if (!p) return;
+      cur = key;
+
+      // 1) 渲染分辨率
+      renderer.setPixelRatio(p.pr);
+      renderer.setSize(innerWidth, innerHeight);
+
+      // 2) 阴影
+      const wantShadow = p.shadow;
+      if (renderer.shadowMap.enabled !== wantShadow) {
+        renderer.shadowMap.enabled = wantShadow;
+        sun.castShadow = wantShadow;
+        scene.traverse(o => {
+          if (!o.material) return;
+          const ms = Array.isArray(o.material) ? o.material : [o.material];
+          ms.forEach(m => { m.needsUpdate = true; });
+        });
+      }
+      if (wantShadow && sun.shadow.mapSize.x !== p.shadowSize) {
+        sun.shadow.mapSize.set(p.shadowSize, p.shadowSize);
+        if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      }
+
+      // 3) 草叶实例数
+      blades.count = Math.max(0, Math.floor(COUNT * p.grass));
+
+      // 4) 声波环数量
+      waves.forEach((w, i) => { w.m.visible = i < p.waves; });
+
+      // 5) 雾
+      scene.fog = p.fog ? fogRef : null;
+
+      syncUI();
+    }
+
+    /* ---- 设备能力评估 ---- */
+    function autoDetect() {
+      const cores = navigator.hardwareConcurrency || 4;
+      const mem = navigator.deviceMemory || 4;
+      const d = devicePixelRatio || 1;
+      const ua = navigator.userAgent || '';
+      const mobile = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua)
+        || (Math.min(innerWidth, innerHeight) <= 720 && 'ontouchstart' in window);
+      let score = 0;
+      if (cores >= 8) score += 2; else if (cores >= 4) score += 1;
+      if (mem >= 8) score += 2; else if (mem >= 4) score += 1;
+      if (d >= 2.5) score += 1;               // 高分屏通常配好 GPU
+
+      if (mobile) {
+        if (score >= 4) return 'high';
+        if (score >= 2) return 'mid';
+        return 'low';
+      }
+      if (score >= 5) return 'ultra';
+      if (score >= 3) return 'high';
+      if (score >= 1) return 'mid';
+      return 'low';
+    }
+
+    let autoCur = autoDetect();
+    // 上限比初次判定高一档：首屏保守，跑顺了再自动往上爬
+    const cap = ORDER[Math.min(ORDER.indexOf(autoCur) + 1, ORDER.length - 1)];
+    let lowStreak = 0, highStreak = 0;
+
+    /* ---- 帧率自适应 ---- */
+    function onFps(fps) {
+      if (mode !== 'auto') return;
+      if (fps < 38) { lowStreak++; highStreak = 0; }
+      else if (fps > 56) { highStreak++; lowStreak = 0; }
+      else { lowStreak = 0; highStreak = 0; }
+
+      const i = ORDER.indexOf(autoCur);
+      if (lowStreak >= 2 && i > 0) {
+        autoCur = ORDER[i - 1]; lowStreak = 0; apply(autoCur);
+      } else if (highStreak >= 4 && i < ORDER.indexOf(cap)) {
+        autoCur = ORDER[i + 1]; highStreak = 0; apply(autoCur);
+      }
+    }
+
+    /* ---- 按钮同步 ---- */
+    const btnQ = document.getElementById('btn-quality');
+    const qPop = document.getElementById('quality-pop');
+    const qHint = document.getElementById('q-auto-hint');
+
+    function syncUI() {
+      if (mode === 'auto') {
+        btnQ.querySelector('span').textContent = '画质 · 自动';
+        if (qHint) qHint.textContent = '当前 ' + PRESETS[cur].label;
+      } else {
+        btnQ.querySelector('span').textContent = '画质 · ' + PRESETS[cur].label;
+        if (qHint) qHint.textContent = '随性能调节';
+      }
+      qPop.querySelectorAll('button').forEach(b => {
+        const k = b.dataset.q;
+        const on = (k === 'auto') ? (mode === 'auto') : (mode === 'manual' && k === cur);
+        b.classList.toggle('on', on);
+      });
+    }
+
+    /* ---- 交互 ---- */
+    function posPop() {
+      const r = btnQ.getBoundingClientRect();
+      qPop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - 200))) + 'px';
+      qPop.style.top = 'auto';
+      qPop.style.bottom = Math.round(innerHeight - r.top + 8) + 'px';
+    }
+    btnQ.onclick = e => {
+      e.stopPropagation();
+      const willOpen = !qPop.classList.contains('open');
+      if (willOpen) posPop();
+      qPop.classList.toggle('open', willOpen);
+    };
+    qPop.querySelectorAll('button').forEach(b => {
+      b.onclick = () => {
+        const k = b.dataset.q;
+        if (k === 'auto') {
+          mode = 'auto'; autoCur = autoDetect(); apply(autoCur);
+        } else {
+          mode = 'manual'; apply(k);
+        }
+        qPop.classList.remove('open');
+      };
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!qPop.classList.contains('open')) return;
+      if (qPop.contains(e.target) || btnQ.contains(e.target)) return;
+      qPop.classList.remove('open');
+    });
+    addEventListener('resize', () => { if (qPop.classList.contains('open')) posPop(); });
+
+    // 初始按设备能力落地（URL 可用 q=low|mid|high|ultra 强制指定）
+    const qOverride = qs.get('q');
+    if (qOverride && PRESETS[qOverride]) { mode = 'manual'; autoCur = qOverride; }
+    apply(autoCur);
+
+    return {
+      onFps,
+      setManual: k => { mode = 'manual'; apply(k); },
+      get level() { return cur; }
+    };
+  })();
+
+  /* ---------------- 10.6 控制坞折叠 ---------------- */
+  (function () {
+    const dockEl = document.getElementById('dock');
+    const toggle = document.getElementById('dock-toggle');
+    const toggleText = document.getElementById('dock-toggle-text');
+    let open = false;
+    function setDock(v) {
+      open = v;
+      dockEl.classList.toggle('open', v);
+      toggle.classList.toggle('open', v);
+      toggleText.textContent = v ? '收起' : '控制';
+      if (!v) document.getElementById('quality-pop').classList.remove('open');
+    }
+    toggle.onclick = () => setDock(!open);
+    setDock(false);   // 默认收起
+  })();
+
   /* ---------------- 11. 标注 ---------------- */
   const anchors = [];
   function addAnchor(el, modelPos, internal, dir) {
@@ -2406,6 +2637,7 @@
   resize();
 
   let last = performance.now();
+  let fpsT0 = last, fpsN = 0;
   function tick(now) {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
     if (state.auto && !dragging) ctrl.tAz += dt * 0.15;
@@ -2417,6 +2649,11 @@
     root.updateMatrixWorld(true);
     updateLabels();
     renderer.render(scene, camera);
+
+    fpsN++;
+    const span = now - fpsT0;
+    if (span >= 1000) { QUALITY.onFps(fpsN * 1000 / span); fpsT0 = now; fpsN = 0; }
+
     requestAnimationFrame(tick);
   }
   setClip(qs.get('clip') === '1');
